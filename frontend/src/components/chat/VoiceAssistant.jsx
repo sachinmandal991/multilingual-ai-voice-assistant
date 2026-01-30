@@ -66,9 +66,7 @@ const VoiceAssistant = () => {
   const handleVoiceToggle = () => {
     if (isListening) {
       stopListening();
-      if (transcript) {
-        handleSendQuery(transcript);
-      }
+      // Don't auto-send, let user review and edit the transcript
     } else {
       startListening();
     }
@@ -76,8 +74,8 @@ const VoiceAssistant = () => {
 
   return (
     <div className="relative">
-      {/* Voice Button - Floating */}
-      <motion.button
+      {/* Voice Button - Floating - COMMENTED OUT (using inline mic icon instead) */}
+      {/* <motion.button
         onClick={handleVoiceToggle}
         disabled={isProcessing}
         className={`
@@ -109,27 +107,54 @@ const VoiceAssistant = () => {
             transition={{ repeat: Infinity, duration: 1.5 }}
           />
         )}
-      </motion.button>
+      </motion.button> */}
 
       {/* Input Area */}
       <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
         <div className="flex items-center gap-3">
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSendQuery(inputText)}
-            placeholder={isListening ? 'Listening...' : 'Type your question...'}
-            disabled={isProcessing || isListening}
-            className="
-              flex-1 px-4 py-3 rounded-xl
-              bg-gray-50 dark:bg-gray-900
-              border border-gray-200 dark:border-gray-700
-              focus:outline-none focus:ring-2 focus:ring-primary-500
-              disabled:opacity-50 disabled:cursor-not-allowed
-              transition-all duration-200
-            "
-          />
+          <div className="flex-1 relative">
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSendQuery(inputText)}
+              placeholder={isListening ? 'Listening...' : 'Type your question...'}
+              disabled={isProcessing || isListening}
+              className="
+                w-full px-4 py-3 pr-12 rounded-xl
+                bg-gray-50 dark:bg-gray-900
+                border border-gray-200 dark:border-gray-700
+                focus:outline-none focus:ring-2 focus:ring-primary-500
+                disabled:opacity-50 disabled:cursor-not-allowed
+                transition-all duration-200
+              "
+            />
+            
+            {/* Voice Input Icon */}
+            <motion.button
+              onClick={handleVoiceToggle}
+              disabled={isProcessing}
+              className={`
+                absolute right-2 top-1/2 -translate-y-1/2
+                p-2 rounded-lg transition-all duration-200
+                ${isListening 
+                  ? 'bg-red-500 hover:bg-red-600' 
+                  : 'bg-primary-500 hover:bg-primary-600'
+                }
+                ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}
+              `}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              animate={isListening ? { scale: [1, 1.1, 1] } : {}}
+              transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
+            >
+              {isListening ? (
+                <MicOff className="w-5 h-5 text-white" />
+              ) : (
+                <Mic className="w-5 h-5 text-white" />
+              )}
+            </motion.button>
+          </div>
           
           <motion.button
             onClick={() => handleSendQuery(inputText)}

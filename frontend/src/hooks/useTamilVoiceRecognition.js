@@ -34,7 +34,7 @@ export const useTamilVoiceRecognition = (language = 'en') => {
       recognition.lang = langCode;
       recognition.interimResults = true;
       recognition.maxAlternatives = 5; // Get multiple alternatives
-      recognition.continuous = false;
+      recognition.continuous = true; // Keep listening for voice typing
 
       console.log(`Starting voice recognition with language: ${langCode}`);
 
@@ -47,25 +47,18 @@ export const useTamilVoiceRecognition = (language = 'en') => {
       recognition.onresult = (event) => {
         console.log('Voice recognition result:', event);
         
-        // Get all alternatives
-        const results = event.results[0];
-        let bestTranscript = results[0].transcript;
+        // Get the latest result (for continuous voice typing)
+        const lastResultIndex = event.results.length - 1;
+        const results = event.results[lastResultIndex];
         
-        // For Tamil, try to find the best match from alternatives
-        if (language === 'ta') {
-          for (let i = 0; i < results.length; i++) {
-            const alt = results[i].transcript.toLowerCase();
-            // Check if it contains Tamil-related words
-            if (alt.includes('library') || alt.includes('canteen') || 
-                alt.includes('auditorium') || alt.includes('office')) {
-              bestTranscript = results[i].transcript;
-              break;
-            }
-          }
+        // Build full transcript from all results
+        let fullTranscript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          fullTranscript += event.results[i][0].transcript + ' ';
         }
         
-        console.log('Best transcript:', bestTranscript);
-        setTranscript(bestTranscript);
+        console.log('Full transcript:', fullTranscript.trim());
+        setTranscript(fullTranscript.trim());
       };
 
       recognition.onerror = (event) => {
